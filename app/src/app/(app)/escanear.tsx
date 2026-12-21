@@ -3,21 +3,46 @@
  * Un QR de Hestia ("hestia:sintoma:fiebre") abre la evaluación de ese síntoma; un enlace se puede
  * abrir en el navegador; cualquier otro texto se puede usar como nota de una consulta nueva.
  */
+import { abrirAjustes, abrirExterno } from '@/module/compartido/utilidades/actividadExterna';
 import { CameraView, useCameraPermissions, type BarcodeScanningResult } from 'expo-camera';
 import { router } from 'expo-router';
-import { useRef, useState } from 'react';
-import { Alert, Linking, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import {Alert, StyleSheet, Text, View} from 'react-native';
 
 import { AparecerSuave } from '@/module/compartido/componentes/AparecerSuave';
 import { Boton } from '@/module/compartido/componentes/Boton';
 import { Colores, Espacio, Fuentes } from '@/module/compartido/estilos/tema';
 import { interpretarQr, type ResultadoQr } from '@/module/consultas/logica/qr';
+import { explicarPermiso, recordarAviso, solicitarSinBloqueo } from '@/module/perifericos/logica/permisos';
 import { haptico } from '@/module/perifericos/servicios/haptico';
 
 export default function PantallaEscanear() {
   const [permiso, pedirPermiso] = useCameraPermissions();
   const [resultado, setResultado] = useState<ResultadoQr | null>(null);
   const bloqueado = useRef(false); // Evita leer el mismo código muchas veces seguidas.
+  const [avisoAceptado, setAvisoAceptado] = useState(false);
+
+  // Aviso en español la primera vez (aunque el permiso ya esté concedido).
+  useEffect(() => {
+    if (!permiso?.granted) return;
+    const aviso = recordarAviso('camara');
+    void aviso.avisoVisto!().then(async (visto) => {
+      if (visto) return setAvisoAceptado(true);
+      if (await explicarPermiso('camara')) {
+        await aviso.marcarAvisoVisto!();
+        setAvisoAceptado(true);
+      } else {
+        router.back();
+      }
+    });
+  }, [permiso?.granted]);
+
+  const permitirCamara = async () => {
+    if (!(await explicarPermiso('camara'))) return;
+    await recordarAviso('camara').marcarAvisoVisto!();
+    setAvisoAceptado(true);
+    await solicitarSinBloqueo(() => pedirPermiso());
+  };
 
   const alEscanear = ({ data }: BarcodeScanningResult) => {
     if (bloqueado.current) return;
@@ -48,15 +73,19 @@ export default function PantallaEscanear() {
           Hestia necesita la cámara para escanear códigos QR. Solo se usa mientras estás en esta pantalla.
         </Text>
         {permiso.canAskAgain ? (
-          <Boton titulo="Permitir cámara" alPresionar={() => void pedirPermiso()} />
+          <Boton titulo="Permitir cámara" alPresionar={() => void permitirCamara()} />
         ) : (
           <>
             <Text style={estilos.texto}>El permiso está bloqueado. Actívalo en los Ajustes del teléfono.</Text>
-            <Boton titulo="Abrir Ajustes" alPresionar={() => void Linking.openSettings()} />
+            <Boton titulo="Abrir Ajustes" alPresionar={() => void abrirAjustes()} />
           </>
         )}
       </View>
     );
+  }
+
+  if (!avisoAceptado) {
+    return <View style={estilos.centro} />;
   }
 
   return (
@@ -97,7 +126,7 @@ export default function PantallaEscanear() {
                   alPresionar={() =>
                     Alert.alert('Abrir enlace', `¿Abrir ${resultado.url}?`, [
                       { text: 'Cancelar', style: 'cancel' },
-                      { text: 'Abrir', onPress: () => void Linking.openURL(resultado.url) },
+                      { text: 'Abrir', onPress: () => void abrirExterno(resultado.url) },
                     ])
                   }
                 />

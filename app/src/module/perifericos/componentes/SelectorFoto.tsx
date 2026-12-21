@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ActivityIndicator, Image, Linking, StyleSheet, Text, View } from 'react-native';
+import { abrirAjustes } from '@/module/compartido/utilidades/actividadExterna';
+import {ActivityIndicator, Image, StyleSheet, Text, View} from 'react-native';
 
 import { obtenerFoto, type OrigenFoto } from '@/module/perifericos/servicios/fotos';
 import { haptico } from '@/module/perifericos/servicios/haptico';
@@ -60,7 +61,7 @@ export function SelectorFoto({ foto, alCambiar, desactivado }: Props) {
         <View style={estilos.aviso}>
           <Text style={estilos.avisoTexto}>{aviso.texto}</Text>
           {aviso.ajustes ? (
-            <Boton titulo="Abrir Ajustes" variante="secundario" alPresionar={() => void Linking.openSettings()} />
+            <Boton titulo="Abrir Ajustes" variante="secundario" alPresionar={() => void abrirAjustes()} />
           ) : null}
         </View>
       ) : null}

@@ -2,9 +2,10 @@
  * DETALLE (READ de una + UPDATE + DELETE): editar urgencia y notas, ver la ubicación en el
  * mapa y eliminar con confirmación. Errores de la API visibles (404 si no es tuya).
  */
+import { abrirExterno } from '@/module/compartido/utilidades/actividadExterna';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {ActivityIndicator, Alert, Image, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 
 import { ErrorApi } from '@/module/compartido/api/clienteHttp';
 import { AparecerSuave } from '@/module/compartido/componentes/AparecerSuave';
@@ -199,7 +200,7 @@ export default function PantallaDetalle() {
       {consulta.latitud !== null && consulta.longitud !== null ? (
         <Pressable
           style={estilos.mapa}
-          onPress={() => void Linking.openURL(enlaceMapa(consulta.latitud as number, consulta.longitud as number))}
+          onPress={() => void abrirExterno(enlaceMapa(consulta.latitud as number, consulta.longitud as number))}
         >
           <Text style={estilos.mapaTitulo}>📍 Ver dónde se registró (Google Maps)</Text>
           <Text style={estilos.mapaTexto}>

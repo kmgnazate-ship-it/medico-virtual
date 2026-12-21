@@ -6,20 +6,10 @@
  *  4. Resultado (tras la fogata "analizando"): la fogata encendida, a medias o apagada, casa / médico / emergencia, guía de cuidados, artículos, centro de emergencias
  *     más cercano (GPS) y guardado en la API con notas, foto y ubicación.
  */
+import { abrirAjustes, llamar } from '@/module/compartido/utilidades/actividadExterna';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Alert,
-  Animated,
-  Linking,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Switch,
-  Text,
-  View,
-  type ScrollViewInstance,
-} from 'react-native';
+import {Alert, Animated, Pressable, ScrollView, StyleSheet, Switch, Text, View, type ScrollViewInstance} from 'react-native';
 
 import { AparecerSuave } from '@/module/compartido/componentes/AparecerSuave';
 import { Boton } from '@/module/compartido/componentes/Boton';
@@ -166,7 +156,7 @@ export default function PantallaEvaluar() {
       else void haptico.aviso();
       if (evaluado.nivel === 'emergencia') {
         Alert.alert('🚨 Busca ayuda ahora', 'Llama al 911 o acude a emergencias de inmediato.', [
-          { text: 'Llamar al 911', onPress: () => void Linking.openURL('tel:911') },
+          { text: 'Llamar al 911', onPress: () => void llamar('911') },
           { text: 'Entendido' },
         ]);
       }
@@ -465,7 +455,7 @@ export default function PantallaEvaluar() {
               <View style={estilos.avisoGps}>
                 <Text style={estilos.avisoGpsTexto}>{avisoGps.texto}</Text>
                 {avisoGps.ajustes ? (
-                  <Boton titulo="Abrir Ajustes" variante="secundario" alPresionar={() => void Linking.openSettings()} />
+                  <Boton titulo="Abrir Ajustes" variante="secundario" alPresionar={() => void abrirAjustes()} />
                 ) : null}
               </View>
             ) : null}

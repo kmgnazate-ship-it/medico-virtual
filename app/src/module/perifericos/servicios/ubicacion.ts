@@ -5,7 +5,15 @@
  */
 import * as Location from 'expo-location';
 
-import { conLimite, ErrorPeriferico, explicarPermiso, pedirPermiso, type EstadoPermiso } from '@/module/perifericos/logica/permisos';
+import {
+  conLimite,
+  ErrorPeriferico,
+  explicarPermiso,
+  pedirPermiso,
+  recordarAviso,
+  solicitarSinBloqueo,
+  type EstadoPermiso,
+} from '@/module/perifericos/logica/permisos';
 
 export interface PuntoGps {
   latitud: number;
@@ -27,7 +35,8 @@ export const ubicacionExpo: ProveedorUbicacion = {
     pedirPermiso({
       consultar: async () => estado(await Location.getForegroundPermissionsAsync()),
       explicar: () => explicarPermiso('ubicacion'),
-      solicitar: async () => estado(await Location.requestForegroundPermissionsAsync()),
+      solicitar: async () => estado(await solicitarSinBloqueo(() => Location.requestForegroundPermissionsAsync())),
+      ...recordarAviso('ubicacion'),
     }),
   async leerPosicion() {
     const ultima = await Location.getLastKnownPositionAsync({ maxAge: 5 * 60 * 1000 }).catch(() => null);

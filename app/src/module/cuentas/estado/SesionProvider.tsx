@@ -17,6 +17,7 @@ import { AppState, StyleSheet, Text, View } from 'react-native';
 import { Colores, Fuentes } from '@/module/compartido/estilos/tema';
 
 import { configurarAutorizacion } from '@/module/compartido/api/clienteHttp';
+import { actividadExterna } from '@/module/compartido/utilidades/actividadExterna';
 
 import type { GestorSesion } from '@/module/cuentas/logica/gestorSesion';
 import { agregarCuenta, almacenCuentas, type CuentaReciente } from '@/module/cuentas/almacen/cuentasRecientes';
@@ -98,7 +99,9 @@ export function SesionProvider({ children, gestor = gestorSesion }: { children: 
       .then(async (haySesion) => {
         const salida = await marcaSegundoPlano.leer();
         await marcaSegundoPlano.borrar();
-        if (haySesion && excedioSegundoPlano(salida, Date.now(), segundosFondo * 1000)) {
+        // Si Android cerró Hestia mientras el usuario estaba en la cámara o la galería, no se bloquea.
+        const veniaDeCamara = await actividadExterna.habiaActividadAlArrancar();
+        if (haySesion && !veniaDeCamara && excedioSegundoPlano(salida, Date.now(), segundosFondo * 1000)) {
           setMotivoCierre('segundoPlano');
           await gestor.cerrar();
         }
@@ -141,6 +144,7 @@ export function SesionProvider({ children, gestor = gestorSesion }: { children: 
     const suscripcion = AppState.addEventListener('change', (estado) => {
       if (estado === 'active') {
         setCubrirPantalla(false);
+        actividadExterna.limpiar();
         void marcaSegundoPlano.borrar();
         if (excedioSegundoPlano(salida, Date.now(), segundosFondo * 1000)) {
           salida = null;
@@ -150,6 +154,8 @@ export function SesionProvider({ children, gestor = gestorSesion }: { children: 
         salida = null;
         control.alVolverAlFrente();
       } else {
+        // Cámara, galería, mapas, artículos o llamadas: no es "salir de la app".
+        if (actividadExterna.estaActiva()) return;
         setCubrirPantalla(true);
         if (salida === null) {
           salida = Date.now();

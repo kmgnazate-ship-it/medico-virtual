@@ -3,9 +3,9 @@
  * los pide a la API de Django. Se abren dentro de la app con un navegador integrado.
  */
 import * as WebBrowser from 'expo-web-browser';
-import { Linking } from 'react-native';
 
 import { peticion } from '@/module/compartido/api/clienteHttp';
+import { abrirExterno, actividadExterna } from '@/module/compartido/utilidades/actividadExterna';
 import { Colores } from '@/module/compartido/estilos/tema';
 import type { Pagina } from '@/module/consultas/logica/tipos';
 
@@ -46,6 +46,7 @@ export const servicioArticulos = {
 
 /** Abre el artículo dentro de la app (pestaña del navegador con los colores de Hestia). */
 export async function abrirArticulo(url: string) {
+  actividadExterna.marcar();
   try {
     await WebBrowser.openBrowserAsync(url, {
       toolbarColor: Colores.primario,
@@ -54,6 +55,6 @@ export async function abrirArticulo(url: string) {
       enableBarCollapsing: true,
     });
   } catch {
-    await Linking.openURL(url); // Si no hay navegador integrado, se abre el del teléfono.
+    await abrirExterno(url); // Si no hay navegador integrado, se abre el del teléfono.
   }
 }

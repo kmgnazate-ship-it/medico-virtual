@@ -6,7 +6,15 @@
 import * as ImageManipulator from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 
-import { ErrorPeriferico, explicarPermiso, pedirPermiso, type EstadoPermiso } from '@/module/perifericos/logica/permisos';
+import { actividadExterna } from '@/module/compartido/utilidades/actividadExterna';
+import {
+  ErrorPeriferico,
+  explicarPermiso,
+  pedirPermiso,
+  recordarAviso,
+  solicitarSinBloqueo,
+  type EstadoPermiso,
+} from '@/module/perifericos/logica/permisos';
 
 export type OrigenFoto = 'galeria' | 'camara';
 
@@ -33,19 +41,24 @@ export const fotosExpo: ProveedorFotos = {
       explicar: () => explicarPermiso(origen === 'camara' ? 'camara' : 'galeria'),
       solicitar: async () =>
         estado(
-          origen === 'camara'
-            ? await ImagePicker.requestCameraPermissionsAsync()
-            : await ImagePicker.requestMediaLibraryPermissionsAsync(),
+          await solicitarSinBloqueo(() =>
+            origen === 'camara'
+              ? ImagePicker.requestCameraPermissionsAsync()
+              : ImagePicker.requestMediaLibraryPermissionsAsync(),
+          ),
         ),
+      ...recordarAviso(origen === 'camara' ? 'camara' : 'galeria'),
     });
   },
   async elegir(origen) {
     const opciones: ImagePicker.ImagePickerOptions = {
       mediaTypes: ['images'],
-      allowsEditing: true,
-      aspect: [4, 3],
-      quality: 1,
+      // Sin pantalla de recorte: menos memoria, así Android no cierra Hestia mientras tanto.
+      allowsEditing: false,
+      quality: 0.8,
     };
+    // La cámara y la galería sacan un momento a Hestia: no debe activarse el bloqueo de seguridad.
+    actividadExterna.marcar();
     const resultado =
       origen === 'camara'
         ? await ImagePicker.launchCameraAsync(opciones)

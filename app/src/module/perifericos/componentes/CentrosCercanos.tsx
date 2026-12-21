@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { abrirAjustes, abrirExterno, llamar } from '@/module/compartido/utilidades/actividadExterna';
+import {ActivityIndicator, Pressable, StyleSheet, Text, View} from 'react-native';
 
 import {
   buscarCentrosCercanos,
@@ -74,7 +75,7 @@ export function CentrosCercanos() {
               <View style={estilos.acciones}>
                 <Pressable
                   style={estilos.accion}
-                  onPress={() => void Linking.openURL(enlaces.comoLlegar(centro))}
+                  onPress={() => void abrirExterno(enlaces.comoLlegar(centro))}
                   accessibilityLabel={`Cómo llegar a ${centro.nombre}`}
                 >
                   <Text style={estilos.accionTexto}>🧭 Ir</Text>
@@ -82,7 +83,7 @@ export function CentrosCercanos() {
                 {centro.telefono ? (
                   <Pressable
                     style={estilos.accion}
-                    onPress={() => void Linking.openURL(`tel:${centro.telefono}`)}
+                    onPress={() => void llamar(centro.telefono ?? '')}
                     accessibilityLabel={`Llamar a ${centro.nombre}`}
                   >
                     <Text style={estilos.accionTexto}>📞</Text>
@@ -97,7 +98,7 @@ export function CentrosCercanos() {
         <View style={estilos.aviso}>
           <Text style={estilos.avisoTexto}>{mensaje}</Text>
           {irAAjustes ? (
-            <Boton titulo="Abrir Ajustes" variante="secundario" alPresionar={() => void Linking.openSettings()} />
+            <Boton titulo="Abrir Ajustes" variante="secundario" alPresionar={() => void abrirAjustes()} />
           ) : (
             <Boton titulo="Reintentar" variante="secundario" alPresionar={() => void buscar()} />
           )}
@@ -105,12 +106,12 @@ export function CentrosCercanos() {
       ) : null}
 
       {estado === 'listo' || estado === 'error' ? (
-        <Text style={estilos.enlace} onPress={() => void Linking.openURL(enlaces.buscarEnMapa(origen))}>
+        <Text style={estilos.enlace} onPress={() => void abrirExterno(enlaces.buscarEnMapa(origen))}>
           Ver más hospitales en Google Maps ↗
         </Text>
       ) : null}
 
-      <Boton titulo="📞 Emergencia: llamar al 911" variante="peligro" alPresionar={() => void Linking.openURL('tel:911')} />
+      <Boton titulo="📞 Emergencia: llamar al 911" variante="peligro" alPresionar={() => void llamar('911')} />
     </View>
   );
 }

@@ -55,3 +55,37 @@ describe('permisos con aviso en español', () => {
     jest.useRealTimers();
   });
 });
+
+describe('aviso la primera vez aunque el permiso ya esté dado', () => {
+  const conAviso = (concedido: boolean, visto: boolean, acepta: boolean) => {
+    const marcar = jest.fn(async () => undefined);
+    const p = {
+      consultar: async () => ({ concedido, puedePreguntar: true }),
+      explicar: jest.fn(async () => acepta),
+      solicitar: jest.fn(async () => ({ concedido: true, puedePreguntar: true })),
+      avisoVisto: async () => visto,
+      marcarAvisoVisto: marcar,
+    };
+    return { p, marcar };
+  };
+
+  it('primera vez con permiso concedido: muestra el aviso, no el diálogo del sistema', async () => {
+    const { p, marcar } = conAviso(true, false, true);
+    await expect(pedirPermiso(p)).resolves.toBe('concedido');
+    expect(p.explicar).toHaveBeenCalledTimes(1);
+    expect(p.solicitar).not.toHaveBeenCalled();
+    expect(marcar).toHaveBeenCalled();
+  });
+
+  it('las siguientes veces (aviso ya aceptado y permiso dado) no muestra nada', async () => {
+    const { p } = conAviso(true, true, true);
+    await expect(pedirPermiso(p)).resolves.toBe('concedido');
+    expect(p.explicar).not.toHaveBeenCalled();
+  });
+
+  it('si rechaza el aviso no se guarda como visto', async () => {
+    const { p, marcar } = conAviso(true, false, false);
+    await expect(pedirPermiso(p)).resolves.toBe('rechazado');
+    expect(marcar).not.toHaveBeenCalled();
+  });
+});
