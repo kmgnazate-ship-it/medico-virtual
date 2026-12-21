@@ -6,8 +6,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { mensajeDeError } from '@/module/compartido/utilidades/errores';
 
-import { servicioConsultas, type ServicioConsultas } from '../servicios/servicioConsultasHttp';
-import type { Consulta, Urgencia } from '../tipos';
+import { servicioConsultas, type ServicioConsultas } from '@/module/consultas/servicios/servicioConsultasHttp';
+import type { Consulta, Urgencia } from '@/module/consultas/logica/tipos';
 
 export function useConsultas(servicio: ServicioConsultas = servicioConsultas) {
   const [texto, setTexto] = useState('');

@@ -8,20 +8,25 @@ import { ActivityIndicator, Alert, Image, Linking, Pressable, ScrollView, StyleS
 
 import { ErrorApi } from '@/module/compartido/api/clienteHttp';
 import { AparecerSuave } from '@/module/compartido/componentes/AparecerSuave';
-import { BotonVoz } from '@/module/compartido/componentes/BotonVoz';
+import { BotonVoz } from '@/module/perifericos/componentes/BotonVoz';
+import { CentrosCercanos } from '@/module/perifericos/componentes/CentrosCercanos';
+import { Fogata } from '@/module/compartido/componentes/Fogata';
+import { GuiaArticulos } from '@/module/articulos/componentes/GuiaArticulos';
 import { Boton } from '@/module/compartido/componentes/Boton';
 import { CampoTexto } from '@/module/compartido/componentes/CampoTexto';
 import { MensajeError } from '@/module/compartido/componentes/MensajeError';
-import { SelectorFoto } from '@/module/compartido/componentes/SelectorFoto';
-import { Colores, Espacio } from '@/module/compartido/tema';
+import { SelectorFoto } from '@/module/perifericos/componentes/SelectorFoto';
+import { Colores, Espacio, Fuentes } from '@/module/compartido/estilos/tema';
 import { mensajeDeError } from '@/module/compartido/utilidades/errores';
 import { servicioConsultas } from '@/module/consultas/servicios/servicioConsultasHttp';
-import { ETIQUETA_URGENCIA, type Consulta, type Urgencia } from '@/module/consultas/tipos';
-import { enlaceMapa, formatearFecha } from '@/module/consultas/utilidades/consultaUrl';
-import { esquemaEdicion } from '@/module/consultas/utilidades/esquemaConsulta';
-import { validar } from '@/module/cuentas/esquemas';
-import { haptico } from '@/module/perifericos/haptico';
-import { textoUltimaConsulta } from '@/module/perifericos/voz';
+import { buscarSintomaPorNombre } from '@/module/consultas/logica/sintomasData';
+import { fogataDeUrgencia, MENSAJE_FOGATA } from '@/module/consultas/logica/triaje';
+import { ETIQUETA_URGENCIA, type Consulta, type Urgencia } from '@/module/consultas/logica/tipos';
+import { enlaceMapa, formatearFecha } from '@/module/consultas/logica/consultaUrl';
+import { esquemaEdicion } from '@/module/consultas/logica/esquemaConsulta';
+import { validar } from '@/module/cuentas/logica/esquemas';
+import { haptico } from '@/module/perifericos/servicios/haptico';
+import { textoUltimaConsulta } from '@/module/perifericos/servicios/voz';
 
 const URGENCIAS: Urgencia[] = ['baja', 'media', 'alta'];
 
@@ -142,6 +147,11 @@ export default function PantallaDetalle() {
 
   return (
     <ScrollView contentContainerStyle={estilos.contenedor} keyboardShouldPersistTaps="handled">
+      <View style={estilos.fogata}>
+        <Fogata estado={fogataDeUrgencia(consulta.urgencia)} tamano={120} />
+        <Text style={estilos.fogataTexto}>{MENSAJE_FOGATA[fogataDeUrgencia(consulta.urgencia)]}</Text>
+      </View>
+
       <AparecerSuave>
         <View style={[estilos.cabecera, consulta.es_mayor ? estilos.cabeceraAlerta : estilos.cabeceraLeve]}>
           <Text style={estilos.badge}>
@@ -154,6 +164,11 @@ export default function PantallaDetalle() {
           <BotonVoz texto={textoUltimaConsulta(consulta).replace('Tu última consulta fue', 'Esta consulta es')} />
         </View>
       </AparecerSuave>
+
+      {consulta.es_mayor ? <CentrosCercanos /> : null}
+      {buscarSintomaPorNombre(consulta.sintoma) ? (
+        <GuiaArticulos sintoma={buscarSintomaPorNombre(consulta.sintoma)!} grave={consulta.es_mayor} />
+      ) : null}
 
       {Object.keys(consulta.triaje ?? {}).length > 0 ? (
         <View style={estilos.formulario}>
@@ -245,18 +260,18 @@ const estilos = StyleSheet.create({
   centro: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: Colores.fondo },
   cabecera: { padding: 18, borderRadius: 14, borderWidth: 2 },
   cabeceraLeve: { backgroundColor: Colores.exitoFondo, borderColor: Colores.exito },
-  cabeceraAlerta: { backgroundColor: Colores.peligroFondo, borderColor: '#EF4444' },
+  cabeceraAlerta: { backgroundColor: Colores.peligroFondo, borderColor: '#B3261E' },
   badge: { fontSize: 12, fontWeight: '800', marginBottom: 6, color: Colores.texto },
-  titulo: { fontSize: 20, fontWeight: 'bold', color: Colores.texto, marginBottom: 4 },
+  titulo: { fontFamily: Fuentes.titulo, fontSize: 20, color: Colores.texto, marginBottom: 4 },
   especialidad: { fontSize: 13, fontWeight: '600', color: Colores.textoSuave, marginBottom: 8 },
-  texto: { fontSize: 15, color: '#1E293B', lineHeight: 22 },
+  texto: { fontSize: 15, color: '#2A1F16', lineHeight: 22 },
   fecha: { fontSize: 12, color: Colores.textoTenue, marginTop: Espacio.dos },
-  mapa: { backgroundColor: Colores.primarioClaro, borderRadius: 12, padding: Espacio.cuatro, borderWidth: 1, borderColor: '#7DD3FC' },
-  mapaTitulo: { fontWeight: 'bold', color: '#0369A1', fontSize: 15 },
+  mapa: { backgroundColor: Colores.primarioClaro, borderRadius: 12, padding: Espacio.cuatro, borderWidth: 1, borderColor: '#E9D3A2' },
+  mapaTitulo: { fontWeight: 'bold', color: '#8C3B1E', fontSize: 15 },
   mapaTexto: { color: Colores.texto, fontFamily: 'monospace', marginTop: 2 },
   sinGps: { color: Colores.textoTenue, textAlign: 'center' },
   formulario: { backgroundColor: Colores.tarjeta, borderRadius: 14, padding: Espacio.cuatro },
-  seccion: { fontSize: 17, fontWeight: 'bold', color: Colores.texto, marginBottom: Espacio.tres },
+  seccion: { fontFamily: Fuentes.titulo, fontSize: 17, color: Colores.primario, marginBottom: Espacio.tres },
   etiqueta: { fontSize: 14, fontWeight: '600', color: Colores.texto, marginBottom: Espacio.uno },
   opciones: { flexDirection: 'row', gap: Espacio.dos, marginBottom: Espacio.dos },
   opcion: {
@@ -273,6 +288,8 @@ const estilos = StyleSheet.create({
   opcionTextoActivo: { color: '#FFFFFF' },
   errorCampo: { color: Colores.peligro, fontSize: 13, marginBottom: Espacio.dos },
   nota: { fontSize: 12, color: Colores.aviso, marginBottom: Espacio.dos },
+  fogata: { alignItems: 'center', backgroundColor: Colores.texto, borderRadius: 18, padding: Espacio.cuatro, gap: Espacio.dos },
+  fogataTexto: { fontFamily: Fuentes.textoNegrita, color: Colores.doradoClaro, textAlign: 'center', fontSize: 14 },
   filaRespuesta: { flexDirection: 'row', alignItems: 'center', gap: Espacio.dos, paddingVertical: 6 },
   preguntaTexto: { flex: 1, fontSize: 13, color: Colores.textoSuave },
   respuesta: { fontWeight: 'bold', paddingHorizontal: 10, paddingVertical: 2, borderRadius: 10, overflow: 'hidden', color: '#FFFFFF' },

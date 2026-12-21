@@ -8,10 +8,16 @@
  *
  * No conoce el módulo de cuentas: recibe un "proveedor de autorización" (principio D de SOLID).
  */
-import { obtenerUrlApi } from './configuracionApi';
+import { obtenerUrlApi } from '@/module/compartido/api/configuracionApi';
 
-// Render gratis "duerme" y tarda hasta ~1 minuto en despertar: por eso la espera es larga.
+// Render gratis "duerme" y tarda hasta ~1 minuto en despertar: por eso con HTTPS la espera es larga.
+// En la red local (http://IP-de-la-PC) el servidor responde enseguida o está apagado: se espera poco.
 export const ESPERA_MAXIMA_MS = 70000;
+export const ESPERA_RED_LOCAL_MS = 12000;
+
+export function esperaPara(url: string): number {
+  return url.startsWith('https://') ? ESPERA_MAXIMA_MS : ESPERA_RED_LOCAL_MS;
+}
 
 export class ErrorApi extends Error {
   /** Código HTTP, o null si no hubo respuesta (sin conexión / servidor apagado). */
@@ -101,7 +107,7 @@ export async function peticion<T>(ruta: string, opciones: OpcionesPeticion = {})
   const temporizador = setTimeout(() => {
     agotado = true;
     control.abort();
-  }, ESPERA_MAXIMA_MS);
+  }, esperaPara(url));
 
   let respuesta: Response;
   let texto: string;

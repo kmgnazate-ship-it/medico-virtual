@@ -1,25 +1,33 @@
 /**
- * LAYOUT RAÍZ: decide qué pantallas existen según haya sesión o no.
+ * LAYOUT RAÍZ: carga las fuentes griegas y decide qué pantallas existen según haya sesión o no.
  * <Stack.Protected guard={...}> solo registra sus pantallas si la condición es verdadera:
- * al cerrar sesión (botón Salir, inactividad o token vencido) Expo Router lleva solo al login.
+ * al cerrar sesión (Salir, inactividad, segundo plano o token vencido) Expo Router lleva solo al login.
  */
+import { Cinzel_600SemiBold, Cinzel_700Bold, useFonts } from '@expo-google-fonts/cinzel';
+import { Lora_400Regular, Lora_400Regular_Italic, Lora_700Bold } from '@expo-google-fonts/lora';
 import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { ActivityIndicator, View } from 'react-native';
+import { useEffect, useState } from 'react';
 
-import { Colores } from '@/module/compartido/tema';
-import { SesionProvider, useSesion } from '@/module/cuentas/SesionProvider';
+import { PantallaCarga } from '@/module/compartido/componentes/PantallaCarga';
+import { SesionProvider, useSesion } from '@/module/cuentas/estado/SesionProvider';
+
+void SplashScreen.preventAutoHideAsync().catch(() => undefined);
+
+/** La fogata de carga se muestra al menos 1,5 s para que se aprecie. */
+const TIEMPO_MINIMO_CARGA_MS = 1500;
 
 function Rutas() {
   const { cargando, autenticado } = useSesion();
+  const [minimoCumplido, setMinimoCumplido] = useState(false);
 
-  if (cargando) {
-    return (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: Colores.fondo }}>
-        <ActivityIndicator size="large" color={Colores.primario} />
-      </View>
-    );
-  }
+  useEffect(() => {
+    const espera = setTimeout(() => setMinimoCumplido(true), TIEMPO_MINIMO_CARGA_MS);
+    return () => clearTimeout(espera);
+  }, []);
+
+  if (cargando || !minimoCumplido) return <PantallaCarga />;
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
@@ -35,6 +43,22 @@ function Rutas() {
 }
 
 export default function LayoutRaiz() {
+  const [fuentesListas, errorFuentes] = useFonts({
+    Cinzel_600SemiBold,
+    Cinzel_700Bold,
+    Lora_400Regular,
+    Lora_400Regular_Italic,
+    Lora_700Bold,
+  });
+
+  useEffect(() => {
+    void SplashScreen.hideAsync().catch(() => undefined);
+  }, []);
+
+  // Mientras cargan las fuentes se ve la fogata (con la letra del sistema).
+  // Si las fuentes fallan, la app sigue con la fuente del sistema.
+  if (!fuentesListas && !errorFuentes) return <PantallaCarga conFuentes={false} />;
+
   return (
     <SesionProvider>
       <StatusBar style="light" />

@@ -4,8 +4,8 @@
  */
 import { peticion } from '@/module/compartido/api/clienteHttp';
 
-import type { Consulta, DatosConsulta, FiltrosConsultas, Pagina } from '../tipos';
-import { armarConsulta } from '../utilidades/consultaUrl';
+import type { Consulta, DatosConsulta, FiltrosConsultas, Pagina } from '@/module/consultas/logica/tipos';
+import { armarConsulta } from '@/module/consultas/logica/consultaUrl';
 
 const ruta = (id: string) => `/consultas/${encodeURIComponent(id)}/`;
 

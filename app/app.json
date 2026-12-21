@@ -49,7 +49,16 @@
           "cameraPermission": "Hestia usa la cámara para tomar una foto del síntoma y adjuntarla a tu consulta.",
           "microphonePermission": false
         }
-      ]
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Hestia usa la cámara para escanear códigos QR y tomar fotos del síntoma.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      "expo-font"
     ]
   }
 }

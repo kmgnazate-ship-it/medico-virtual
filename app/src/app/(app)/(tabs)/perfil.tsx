@@ -4,12 +4,23 @@ import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { obtenerUrlApi } from '@/module/compartido/api/configuracionApi';
 import { AparecerSuave } from '@/module/compartido/componentes/AparecerSuave';
 import { Boton } from '@/module/compartido/componentes/Boton';
-import { Colores, Espacio } from '@/module/compartido/tema';
-import { useSesion } from '@/module/cuentas/SesionProvider';
-import { haptico } from '@/module/perifericos/haptico';
+import { MensajeError } from '@/module/compartido/componentes/MensajeError';
+import { Meandro } from '@/module/compartido/componentes/Meandro';
+import { Colores, Espacio, Fuentes } from '@/module/compartido/estilos/tema';
+import { useSesion } from '@/module/cuentas/estado/SesionProvider';
+import { haptico } from '@/module/perifericos/servicios/haptico';
 
 export default function PantallaPerfil() {
-  const { usuario, cerrarSesion, minutosInactividad, cuentasRecientes, cambiarDeCuenta } = useSesion();
+  const {
+    usuario,
+    cerrarSesion,
+    minutosInactividad,
+    segundosSegundoPlano,
+    cuentasRecientes,
+    cambiarDeCuenta,
+    errorUsuario,
+    recargarUsuario,
+  } = useSesion();
   const otrasCuentas = cuentasRecientes.filter((c) => c.username !== usuario?.username);
 
   const salir = () => {
@@ -43,10 +54,12 @@ export default function PantallaPerfil() {
           <View style={estilos.avatar}>
             <Text style={estilos.avatarTexto}>{usuario?.username?.charAt(0).toUpperCase() ?? '👤'}</Text>
           </View>
-          <Text style={estilos.nombre}>{usuario?.username ?? 'Cargando…'}</Text>
+          <Text style={estilos.nombre}>{usuario?.username ?? (errorUsuario ? 'Sin conexión' : 'Cargando…')}</Text>
           <Text style={estilos.correo}>{usuario?.email ?? ''}</Text>
           {usuario?.is_staff ? <Text style={estilos.rol}>Administrador</Text> : null}
+          <Meandro />
         </View>
+        {errorUsuario && !usuario ? <MensajeError mensaje={errorUsuario} alReintentar={recargarUsuario} /> : null}
       </AparecerSuave>
 
       <AparecerSuave retraso={100}>
@@ -79,6 +92,9 @@ export default function PantallaPerfil() {
           <Text style={estilos.seccion}>Seguridad</Text>
           <Text style={estilos.item}>🔐 Tu sesión está protegida con tokens cifrados en el teléfono.</Text>
           <Text style={estilos.item}>⏱️ Se cerrará sola tras {minutosInactividad} minutos sin usar la app.</Text>
+          <Text style={estilos.item}>
+            📴 Si sales de la app más de {segundosSegundoPlano} segundos, la sesión se cierra y la pantalla se oculta.
+          </Text>
           <Text style={estilos.item}>🔒 Solo tú puedes ver y modificar tus consultas.</Text>
           <Text style={estilos.api} numberOfLines={1}>
             Servidor: {obtenerUrlApi()}
@@ -93,17 +109,19 @@ export default function PantallaPerfil() {
 
 const estilos = StyleSheet.create({
   contenedor: { flexGrow: 1, padding: Espacio.cinco, backgroundColor: Colores.fondo, gap: Espacio.cuatro },
-  cabecera: { alignItems: 'center' },
+  cabecera: { alignItems: 'center', gap: Espacio.dos },
   avatar: {
     width: 84,
     height: 84,
     borderRadius: 42,
+    borderWidth: 3,
+    borderColor: Colores.dorado,
     backgroundColor: Colores.primario,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarTexto: { color: '#FFFFFF', fontSize: 36, fontWeight: 'bold' },
-  nombre: { fontSize: 24, fontWeight: 'bold', color: Colores.texto, marginTop: Espacio.tres },
+  avatarTexto: { color: '#FFFFFF', fontSize: 36, fontFamily: Fuentes.titulo },
+  nombre: { fontFamily: Fuentes.titulo, fontSize: 24, color: Colores.texto, marginTop: Espacio.dos },
   correo: { fontSize: 15, color: Colores.textoSuave },
   rol: {
     marginTop: Espacio.dos,
@@ -116,7 +134,7 @@ const estilos = StyleSheet.create({
     overflow: 'hidden',
   },
   tarjeta: { width: '100%', backgroundColor: Colores.tarjeta, borderRadius: 14, padding: Espacio.cuatro, gap: Espacio.dos },
-  seccion: { fontSize: 16, fontWeight: 'bold', color: Colores.texto, marginBottom: Espacio.uno },
+  seccion: { fontFamily: Fuentes.titulo, fontSize: 16, color: Colores.primario, marginBottom: Espacio.uno },
   filaCuenta: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { Colores, Espacio } from '../tema';
+import { Colores, Espacio, Fuentes } from '@/module/compartido/estilos/tema';
 
 /** Indicador de pasos (1 · 2 · 3) como en una reserva de cita. */
 export function Pasos({ pasos, actual }: { pasos: string[]; actual: number }) {
@@ -29,7 +29,7 @@ const estilos = StyleSheet.create({
   fila: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: Espacio.cuatro },
   paso: { flex: 1, alignItems: 'center' },
   linea: { position: 'absolute', top: 17, right: '55%', width: '90%', height: 3, backgroundColor: Colores.borde },
-  lineaActiva: { backgroundColor: Colores.primario },
+  lineaActiva: { backgroundColor: Colores.dorado },
   circulo: {
     width: 36,
     height: 36,
@@ -40,10 +40,10 @@ const estilos = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  circuloActivo: { backgroundColor: Colores.primario, borderColor: Colores.primario },
-  circuloHecho: { backgroundColor: '#7DD3FC', borderColor: '#7DD3FC' },
+  circuloActivo: { backgroundColor: Colores.primario, borderColor: Colores.dorado },
+  circuloHecho: { backgroundColor: '#E9D3A2', borderColor: '#E9D3A2' },
   numero: { fontWeight: 'bold', color: Colores.textoTenue },
   numeroActivo: { color: '#FFFFFF' },
-  nombre: { fontSize: 12, color: Colores.textoTenue, marginTop: 4, textTransform: 'uppercase', fontWeight: '600' },
+  nombre: { fontSize: 11, color: Colores.textoTenue, marginTop: 4, fontFamily: Fuentes.tituloSuave },
   nombreActivo: { color: Colores.primario },
 });

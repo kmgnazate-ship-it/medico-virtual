@@ -6,14 +6,15 @@ import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, View
 import { obtenerIpServidorDesarrollo, obtenerUrlApi } from '@/module/compartido/api/configuracionApi';
 import { AparecerSuave } from '@/module/compartido/componentes/AparecerSuave';
 import { Boton } from '@/module/compartido/componentes/Boton';
-import { BotonVoz } from '@/module/compartido/componentes/BotonVoz';
-import { Colores, Espacio } from '@/module/compartido/tema';
-import { useSesion } from '@/module/cuentas/SesionProvider';
+import { BotonVoz } from '@/module/perifericos/componentes/BotonVoz';
+import { Meandro } from '@/module/compartido/componentes/Meandro';
+import { Colores, Espacio, Fuentes } from '@/module/compartido/estilos/tema';
+import { useSesion } from '@/module/cuentas/estado/SesionProvider';
 import { servicioConsultas } from '@/module/consultas/servicios/servicioConsultasHttp';
-import { ETIQUETA_URGENCIA, type Consulta } from '@/module/consultas/tipos';
-import { formatearFecha } from '@/module/consultas/utilidades/consultaUrl';
-import { haptico } from '@/module/perifericos/haptico';
-import { textoUltimaConsulta } from '@/module/perifericos/voz';
+import { ETIQUETA_URGENCIA, type Consulta } from '@/module/consultas/logica/tipos';
+import { formatearFecha } from '@/module/consultas/logica/consultaUrl';
+import { haptico } from '@/module/perifericos/servicios/haptico';
+import { textoUltimaConsulta } from '@/module/perifericos/servicios/voz';
 
 export default function PantallaInicio() {
   const { usuario } = useSesion();
@@ -21,16 +22,18 @@ export default function PantallaInicio() {
   const api = obtenerUrlApi();
   const [ultima, setUltima] = useState<Consulta | null>(null);
   const [cargandoUltima, setCargandoUltima] = useState(true);
+  const [errorUltima, setErrorUltima] = useState(false);
 
   // Cada vez que se abre Inicio se pide la última consulta a la API.
   useFocusEffect(
     useCallback(() => {
       let activo = true;
       setCargandoUltima(true);
+      setErrorUltima(false);
       servicioConsultas
         .listar()
         .then((pagina) => activo && setUltima(pagina.results[0] ?? null))
-        .catch(() => undefined) // Sin conexión: simplemente no se muestra la tarjeta.
+        .catch(() => activo && setErrorUltima(true)) // Sin conexión: se avisa en la tarjeta.
         .finally(() => activo && setCargandoUltima(false));
       return () => {
         activo = false;
@@ -41,8 +44,9 @@ export default function PantallaInicio() {
   return (
     <ScrollView contentContainerStyle={estilos.contenedor}>
       <AparecerSuave>
-        <Text style={estilos.badge}>Asistente de Salud · Hestia v2.0</Text>
-        <Text style={estilos.titulo}>Hola{usuario ? `, ${usuario.username}` : ''} 👋</Text>
+        <Text style={estilos.badge}>🔥 El fuego del hogar cuida tu salud</Text>
+        <Text style={estilos.titulo}>Hola{usuario ? `, ${usuario.username}` : ''}</Text>
+        <Meandro />
         <Text style={estilos.subtitulo}>
           Selecciona tus síntomas para recibir orientación rápida en casa o saber cuándo acudir a un médico.
         </Text>
@@ -52,7 +56,12 @@ export default function PantallaInicio() {
         <View style={estilos.ultima}>
           <Text style={estilos.ultimaTitulo}>🗂️ Tu última consulta</Text>
           {cargandoUltima && !ultima ? <ActivityIndicator color={Colores.primario} /> : null}
-          {!cargandoUltima && !ultima ? (
+          {!cargandoUltima && errorUltima && !ultima ? (
+            <Text style={estilos.ultimaTexto}>
+              ⚠️ No hay conexión con el servidor. Revisa tu internet o que la API esté encendida.
+            </Text>
+          ) : null}
+          {!cargandoUltima && !errorUltima && !ultima ? (
             <Text style={estilos.ultimaTexto}>Aún no tienes consultas. ¡Evalúa tu primer síntoma!</Text>
           ) : null}
           {ultima ? (
@@ -100,6 +109,14 @@ export default function PantallaInicio() {
             }}
           />
           <Boton
+            titulo="▦ Escanear código QR"
+            variante="secundario"
+            alPresionar={() => {
+              void haptico.toque();
+              router.push('/escanear');
+            }}
+          />
+          <Boton
             titulo="📋 Ver mi historial"
             variante="secundario"
             alPresionar={() => {
@@ -121,26 +138,41 @@ const estilos = StyleSheet.create({
   contenedor: { flexGrow: 1, padding: Espacio.cinco, backgroundColor: Colores.fondo },
   badge: {
     alignSelf: 'center',
-    backgroundColor: '#D1FAE5',
-    color: '#065F46',
+    fontFamily: Fuentes.textoCursiva,
+    backgroundColor: '#F3E4C4',
+    color: '#6B2C16',
     paddingHorizontal: Espacio.tres,
     paddingVertical: Espacio.uno,
     borderRadius: 12,
     fontWeight: '700',
     overflow: 'hidden',
   },
-  titulo: { fontSize: 30, fontWeight: 'bold', color: Colores.texto, marginTop: Espacio.tres, textAlign: 'center' },
-  subtitulo: { fontSize: 15, color: Colores.textoSuave, textAlign: 'center', marginTop: Espacio.dos, marginBottom: Espacio.cuatro },
+  titulo: {
+    fontFamily: Fuentes.titulo,
+    fontSize: 30,
+    color: Colores.primario,
+    marginTop: Espacio.tres,
+    marginBottom: Espacio.dos,
+    textAlign: 'center',
+  },
+  subtitulo: {
+    fontFamily: Fuentes.texto,
+    fontSize: 15,
+    color: Colores.textoSuave,
+    textAlign: 'center',
+    marginTop: Espacio.tres,
+    marginBottom: Espacio.cuatro,
+  },
   banner: { width: '100%', height: 165, borderRadius: 14, marginBottom: Espacio.cuatro, backgroundColor: Colores.primarioClaro },
   ipCard: {
     backgroundColor: Colores.primarioClaro,
     borderWidth: 1,
-    borderColor: '#7DD3FC',
+    borderColor: '#E9D3A2',
     padding: Espacio.tres,
     borderRadius: 10,
     marginBottom: Espacio.cinco,
   },
-  ipLabel: { fontSize: 13, fontWeight: '600', color: '#0369A1' },
+  ipLabel: { fontSize: 13, fontWeight: '600', color: '#8C3B1E' },
   ipValor: { fontSize: 18, fontWeight: 'bold', color: Colores.texto, fontFamily: 'monospace', marginTop: 2 },
   apiTexto: { fontSize: 12, color: Colores.textoTenue, marginTop: 2 },
   botones: { gap: Espacio.tres },
@@ -151,11 +183,11 @@ const estilos = StyleSheet.create({
     marginBottom: Espacio.cuatro,
     gap: Espacio.dos,
     borderLeftWidth: 5,
-    borderLeftColor: Colores.primario,
+    borderLeftColor: Colores.dorado,
     elevation: 2,
   },
-  ultimaTitulo: { fontSize: 13, fontWeight: '700', color: Colores.textoTenue, textTransform: 'uppercase' },
-  ultimaSintoma: { fontSize: 18, fontWeight: 'bold', color: Colores.texto },
+  ultimaTitulo: { fontFamily: Fuentes.tituloSuave, fontSize: 13, color: Colores.dorado },
+  ultimaSintoma: { fontFamily: Fuentes.textoNegrita, fontSize: 18, color: Colores.texto },
   ultimaTexto: { fontSize: 13, color: Colores.textoSuave },
   ultimaAviso: { fontSize: 14, fontWeight: '700', marginTop: 2 },
   descargo: { fontSize: 12, color: Colores.textoTenue, textAlign: 'center', marginTop: Espacio.cinco },

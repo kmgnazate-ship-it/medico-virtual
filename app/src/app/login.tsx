@@ -6,15 +6,24 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text
 import { Boton } from '@/module/compartido/componentes/Boton';
 import { CampoTexto } from '@/module/compartido/componentes/CampoTexto';
 import { MensajeError } from '@/module/compartido/componentes/MensajeError';
-import { Colores, Espacio } from '@/module/compartido/tema';
+import { Meandro } from '@/module/compartido/componentes/Meandro';
+import { Colores, Espacio, Fuentes } from '@/module/compartido/estilos/tema';
 import { mensajeDeError } from '@/module/compartido/utilidades/errores';
-import { esquemaLogin, validar } from '@/module/cuentas/esquemas';
-import { useSesion } from '@/module/cuentas/SesionProvider';
-import { haptico } from '@/module/perifericos/haptico';
+import { esquemaLogin, validar } from '@/module/cuentas/logica/esquemas';
+import { useSesion } from '@/module/cuentas/estado/SesionProvider';
+import { haptico } from '@/module/perifericos/servicios/haptico';
 
 export default function PantallaLogin() {
-  const { iniciarSesion, motivoCierre, minutosInactividad, cuentasRecientes, intencion, limpiarIntencion, olvidarCuenta } =
-    useSesion();
+  const {
+    iniciarSesion,
+    motivoCierre,
+    minutosInactividad,
+    segundosSegundoPlano,
+    cuentasRecientes,
+    intencion,
+    limpiarIntencion,
+    olvidarCuenta,
+  } = useSesion();
   const [valores, setValores] = useState({
     username: intencion?.tipo === 'cambiar' ? intencion.username : '',
     password: '',
@@ -62,14 +71,22 @@ export default function PantallaLogin() {
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={estilos.contenedor} keyboardShouldPersistTaps="handled">
         <View style={estilos.cabecera}>
-          <Text style={estilos.logo}>✚</Text>
-          <Text style={estilos.titulo}>Hestia</Text>
-          <Text style={estilos.subtitulo}>Salud Virtual · Inicia sesión para ver tu historial</Text>
+          <Text style={estilos.logo}>🔥</Text>
+          <Text style={estilos.titulo}>HESTIA</Text>
+          <Meandro />
+          <Text style={estilos.lema}>
+            Diosa griega del hogar y del fuego sagrado. Cuida tu salud desde casa.
+          </Text>
         </View>
 
         {motivoCierre === 'inactividad' ? (
           <Text style={estilos.aviso}>
             🔒 Tu sesión se cerró tras {minutosInactividad} minutos sin actividad. Vuelve a ingresar.
+          </Text>
+        ) : null}
+        {motivoCierre === 'segundoPlano' ? (
+          <Text style={estilos.aviso}>
+            🔒 Por seguridad cerramos tu sesión: la app estuvo minimizada más de {segundosSegundoPlano} segundos.
           </Text>
         ) : null}
         {motivoCierre === 'expirada' ? (
@@ -141,18 +158,39 @@ const estilos = StyleSheet.create({
   cabecera: { alignItems: 'center', marginBottom: Espacio.cinco },
   logo: {
     fontSize: 40,
-    color: '#FFFFFF',
     backgroundColor: Colores.primario,
-    width: 72,
-    height: 72,
-    borderRadius: 20,
+    width: 84,
+    height: 84,
+    borderRadius: 42,
+    borderWidth: 3,
+    borderColor: Colores.dorado,
     textAlign: 'center',
-    lineHeight: 72,
+    lineHeight: 80,
     overflow: 'hidden',
   },
-  titulo: { fontSize: 32, fontWeight: 'bold', color: Colores.texto, marginTop: Espacio.tres },
-  subtitulo: { fontSize: 15, color: Colores.textoSuave, textAlign: 'center', marginTop: Espacio.uno },
-  tarjeta: { backgroundColor: Colores.tarjeta, borderRadius: 16, padding: Espacio.cinco, elevation: 2 },
+  titulo: {
+    fontFamily: Fuentes.titulo,
+    fontSize: 40,
+    letterSpacing: 8,
+    color: Colores.primario,
+    marginTop: Espacio.tres,
+    marginBottom: Espacio.dos,
+  },
+  lema: {
+    fontFamily: Fuentes.textoCursiva,
+    fontSize: 15,
+    color: Colores.textoSuave,
+    textAlign: 'center',
+    marginTop: Espacio.tres,
+  },
+  tarjeta: {
+    backgroundColor: Colores.tarjeta,
+    borderRadius: 18,
+    padding: Espacio.cinco,
+    elevation: 2,
+    borderTopWidth: 4,
+    borderTopColor: Colores.dorado,
+  },
   aviso: {
     backgroundColor: Colores.avisoFondo,
     color: Colores.texto,
@@ -164,7 +202,7 @@ const estilos = StyleSheet.create({
   },
   nota: { textAlign: 'center', color: Colores.textoTenue, marginTop: Espacio.dos },
   recientes: { marginBottom: Espacio.cuatro },
-  recientesTitulo: { fontSize: 14, fontWeight: '700', color: Colores.texto, marginBottom: Espacio.dos },
+  recientesTitulo: { fontFamily: Fuentes.tituloSuave, fontSize: 14, color: Colores.texto, marginBottom: Espacio.dos },
   recientesLista: { flexDirection: 'row', flexWrap: 'wrap', gap: Espacio.dos },
   chipCuenta: {
     flexDirection: 'row',
@@ -195,5 +233,5 @@ const estilos = StyleSheet.create({
   chipTextoActivo: { color: Colores.primario },
   recientesNota: { fontSize: 12, color: Colores.textoTenue, marginTop: Espacio.dos },
   enlace: { textAlign: 'center', marginTop: Espacio.cinco, color: Colores.textoSuave, fontSize: 15 },
-  enlaceFuerte: { color: Colores.primario, fontWeight: 'bold' },
+  enlaceFuerte: { color: Colores.primario, fontFamily: Fuentes.titulo },
 });

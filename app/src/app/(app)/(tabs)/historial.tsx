@@ -8,11 +8,11 @@ import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Tex
 
 import { AparecerSuave } from '@/module/compartido/componentes/AparecerSuave';
 import { MensajeError } from '@/module/compartido/componentes/MensajeError';
-import { Colores, Espacio } from '@/module/compartido/tema';
+import { Colores, Espacio, Fuentes } from '@/module/compartido/estilos/tema';
 import { useConsultas } from '@/module/consultas/hooks/useConsultas';
-import { ETIQUETA_URGENCIA, type Consulta, type Urgencia } from '@/module/consultas/tipos';
-import { formatearFecha } from '@/module/consultas/utilidades/consultaUrl';
-import { haptico } from '@/module/perifericos/haptico';
+import { ETIQUETA_URGENCIA, type Consulta, type Urgencia } from '@/module/consultas/logica/tipos';
+import { formatearFecha } from '@/module/consultas/logica/consultaUrl';
+import { haptico } from '@/module/perifericos/servicios/haptico';
 
 const FILTROS: (Urgencia | null)[] = [null, 'baja', 'media', 'alta'];
 const COLOR_URGENCIA: Record<Urgencia, string> = { baja: Colores.exito, media: Colores.aviso, alta: Colores.peligro };
@@ -185,7 +185,7 @@ const estilos = StyleSheet.create({
   filaSuperior: { flexDirection: 'row', justifyContent: 'space-between', gap: Espacio.dos, marginBottom: 4 },
   especialidad: { flex: 1, color: Colores.primario, fontWeight: 'bold', fontSize: 12, textTransform: 'uppercase' },
   urgencia: { fontSize: 12, fontWeight: '700' },
-  sintoma: { fontSize: 17, fontWeight: 'bold', color: Colores.texto, marginBottom: 4 },
+  sintoma: { fontFamily: Fuentes.textoNegrita, fontSize: 17, color: Colores.texto, marginBottom: 4 },
   notas: { fontSize: 14, color: Colores.textoSuave, marginBottom: 4 },
   fecha: { fontSize: 12, color: Colores.textoTenue },
   centro: { flex: 1, alignItems: 'center', justifyContent: 'center' },
@@ -200,5 +200,5 @@ const estilos = StyleSheet.create({
     borderRadius: 25,
     elevation: 4,
   },
-  fabTexto: { color: '#FFFFFF', fontWeight: 'bold', fontSize: 15 },
+  fabTexto: { color: '#FFFFFF', fontFamily: Fuentes.titulo, fontSize: 15 },
 });

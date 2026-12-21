@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { Colores, Espacio } from '../tema';
-import { Boton } from './Boton';
+import { Colores, Espacio } from '@/module/compartido/estilos/tema';
+import { Boton } from '@/module/compartido/componentes/Boton';
 
 /** Caja de error con botón "Reintentar" (servidor apagado, sin conexión...). */
 export function MensajeError({ mensaje, alReintentar }: { mensaje: string; alReintentar?: () => void }) {

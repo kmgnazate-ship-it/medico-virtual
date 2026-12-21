@@ -1,9 +1,9 @@
 /** Pruebas de cuentas: validación de formularios, gestor de sesión e inactividad (sin pantalla). */
-import { esquemaLogin, esquemaRegistro, validar } from '@/module/cuentas/esquemas';
-import { GestorSesion } from '@/module/cuentas/gestorSesion';
-import { crearTemporizadorInactividad, minutosInactividad, type Reloj } from '@/module/cuentas/inactividad';
-import { normalizarUsuario } from '@/module/cuentas/servicioCuentasHttp';
-import type { AlmacenTokens, Tokens } from '@/module/cuentas/tokens';
+import { esquemaLogin, esquemaRegistro, validar } from '@/module/cuentas/logica/esquemas';
+import { GestorSesion } from '@/module/cuentas/logica/gestorSesion';
+import { crearTemporizadorInactividad, minutosInactividad, type Reloj } from '@/module/cuentas/logica/inactividad';
+import { normalizarUsuario } from '@/module/cuentas/servicios/servicioCuentasHttp';
+import type { AlmacenTokens, Tokens } from '@/module/cuentas/almacen/tokens';
 
 describe('esquemas de validación', () => {
   it('login vacío muestra un error por campo', () => {

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 
-import { Colores, Espacio } from '../tema';
+import { Colores, Espacio } from '@/module/compartido/estilos/tema';
 
 interface Props extends TextInputProps {
   etiqueta: string;

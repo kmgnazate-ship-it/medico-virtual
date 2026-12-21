@@ -8,10 +8,25 @@ respuestas del cuestionario. Hestia puede **leer en voz alta** la última consul
 
 ## Funciones
 
+- Diseño inspirado en **Hestia**, diosa griega del hogar: paleta terracota, oro y mármol,
+  tipografía **Cinzel** (inscripciones clásicas) y **Lora**, franjas de meandro griego.
 - Registro, inicio de sesión, **cambiar de cuenta** y **añadir otra cuenta** (cuentas recientes del teléfono, sin contraseñas).
-- Evaluación en 3 pasos: síntoma → preguntas sí/no → resultado (casa / médico / emergencia).
-- Recursos nativos con permiso: **GPS** (expo-location), **galería y cámara** (expo-image-picker),
-  **voz** (expo-speech) y **vibración** (expo-haptics).
+- **Pantalla de carga con la fogata de Hestia** (animada, sin imágenes).
+- Evaluación en 4 pasos: síntoma → **hombre o mujer** → preguntas **propias de cada síntoma** más
+  las generales (a un hombre no se le pregunta por embarazo), **una por pantalla** con barra de
+  progreso, voz y resumen editable → resultado.
+- Resultado con **la fogata**: **encendida** = estás bien (cuidarte en casa), **a media luz** = estable
+  pero debes ir al médico, **apagada** = estado grave (emergencia, 911).
+- Resultado con **guía de cuidados** y **artículos médicos** que se abren dentro de la app.
+- **Biblioteca** (pestaña Artículos): 19 artículos sobre las enfermedades y síntomas de la app,
+  guardados en Supabase (tabla `articulos_articulo`), con búsqueda, filtros por síntoma y tipo
+  (guía / investigación) y resumen por voz. Fuentes: MedlinePlus en español y PubMed.
+  El administrador puede agregar o desactivar artículos en `/admin/`.
+- Casos graves: **centro de emergencias más cercano** con el GPS (hospitales de OpenStreetMap,
+  ordenados por distancia, botón "Cómo llegar" y llamada al 911).
+- **Escáner de códigos QR** (expo-camera): ver `docs/qr/` para los códigos de prueba.
+- Recursos nativos con permiso: **GPS** (expo-location), **cámara y QR** (expo-camera),
+  **galería** (expo-image-picker), **voz** (expo-speech) y **vibración** (expo-haptics).
 - Historial con búsqueda, filtro por urgencia, deslizar para recargar y paginación.
 - Detalle: editar urgencia y notas, cambiar o quitar la foto, escuchar la consulta, ver el lugar en el mapa y eliminar.
 
@@ -48,16 +63,18 @@ medico-virtual/
 │   └── apps/
 │       ├── nucleo/           errores → HTTP, RLS automático
 │       ├── cuentas/          registro, login JWT, bloqueo por intentos, usuarios de prueba
+│       ├── articulos/        biblioteca de artículos médicos (datos iniciales por migración)
 │       └── consultas/        models, interfaces, repositories, services, serializers,
 │                             controllers, permisos, tests
-└── app/                      App móvil
+└── app/                      App móvil (todo el código TypeScript está en src/)
     └── src/
-        ├── app/              rutas (Expo Router): login, registro, (app)/(tabs), consulta/[id]
-        ├── module/
-        │   ├── compartido/   cliente HTTP (token, 401 → renovar), componentes, tema
-        │   ├── cuentas/      sesión, SecureStore, validación zod, cierre por inactividad
-        │   ├── consultas/    servicio HTTP, hook de lista, catálogo de síntomas, triaje
-        │   └── perifericos/  GPS, galería/cámara, voz, vibración
+        ├── app/              PANTALLAS (Expo Router): login, registro, (app)/(tabs), consulta/[id], escanear
+        ├── module/           LÓGICA por módulo; cada uno separado en subcarpetas:
+        │   ├── compartido/   api/ (cliente HTTP con JWT) · componentes/ · estilos/ · utilidades/
+        │   ├── cuentas/      logica/ · servicios/ · almacen/ (SecureStore) · estado/ (sesión)
+        │   ├── consultas/    logica/ (triaje, QR, catálogo) · servicios/ · hooks/
+        │   ├── articulos/    servicios/ · componentes/
+        │   └── perifericos/  logica/ (permisos, hospitales) · servicios/ (GPS, fotos, voz) · componentes/
         └── __tests__/        pruebas Jest
 ```
 
@@ -130,6 +147,7 @@ Se crean con `python manage.py crear_usuarios_prueba`.
 | GET | `/api/consultas/?search=&urgencia=&page=` | Listar con búsqueda (200) |
 | POST | `/api/consultas/` | Crear (201) |
 | GET / PUT / PATCH / DELETE | `/api/consultas/<uuid>/` | Ver, editar, eliminar (200 / 204; 404 si es ajena) |
+| GET | `/api/articulos/?search=&sintoma=&tipo=` | Biblioteca de artículos médicos (200) |
 
 ## Seguridad implementada
 
@@ -141,7 +159,9 @@ Se crean con `python manage.py crear_usuarios_prueba`.
 | Validación de entradas en la API | `ConsultaSerializer`, `RegistroSerializer` (errores JSON por campo) |
 | Límite de intentos y bloqueo temporal | 5 inicios de sesión por minuto por IP → 429 con mensaje |
 | Tokens protegidos | JWT en `expo-secure-store`, `access` de 15 min y renovación automática |
+| Permisos con aviso previo | Antes del diálogo del sistema, Hestia explica en español para qué usa la cámara, la galería o el GPS |
 | Cierre por inactividad | 5 min sin tocar la app → cierra sesión y borra tokens (`inactividad.ts`) |
+| Cierre en segundo plano | App minimizada más de 15 s → cierra sesión (también si Android cerró la app); mientras está minimizada se tapa el contenido |
 | HTTPS | API publicada en Render |
 | RLS | Activado en todas las tablas después de cada `migrate` |
 

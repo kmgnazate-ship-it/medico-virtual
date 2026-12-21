@@ -1,16 +1,16 @@
 /** Pruebas de las funciones nuevas: cuestionario, voz, fotos (proveedor falso) y cuentas recientes. */
-import { agregarCuenta } from '@/module/cuentas/cuentasRecientes';
-import { SINTOMAS_CATALOGO } from '@/module/consultas/sintomasData';
+import { agregarCuenta } from '@/module/cuentas/almacen/cuentasRecientes';
+import { SINTOMAS_CATALOGO } from '@/module/consultas/logica/sintomasData';
 import {
   evaluarTriaje,
   PREGUNTAS_TRIAJE,
   respuestasParaGuardar,
   todasRespondidas,
   type Respuestas,
-} from '@/module/consultas/triaje';
-import { MAXIMO_FOTO, obtenerFoto, type ProveedorFotos } from '@/module/perifericos/fotos';
-import { ErrorPeriferico } from '@/module/perifericos/permisos';
-import { textoUltimaConsulta } from '@/module/perifericos/voz';
+} from '@/module/consultas/logica/triaje';
+import { MAXIMO_FOTO, obtenerFoto, type ProveedorFotos } from '@/module/perifericos/servicios/fotos';
+import { ErrorPeriferico } from '@/module/perifericos/logica/permisos';
+import { textoUltimaConsulta } from '@/module/perifericos/servicios/voz';
 
 const leve = SINTOMAS_CATALOGO.find((s) => !s.esMayor)!;
 const mayor = SINTOMAS_CATALOGO.find((s) => s.esMayor)!;
@@ -110,5 +110,47 @@ describe('cuentas recientes', () => {
     lista = agregarCuenta(lista, { username: 'nuevo', email: 'n@x.ec' });
     expect(lista).toHaveLength(5);
     expect(lista[0].username).toBe('nuevo');
+  });
+});
+
+import { fogataDeNivel, fogataDeUrgencia, preguntasPara } from '@/module/consultas/logica/triaje';
+
+describe('preguntas según el síntoma y el sexo', () => {
+  const ids = (sintoma: string, sexo: 'hombre' | 'mujer') => preguntasPara(sintoma, sexo).map((p) => p.id);
+
+  it('a un hombre no se le pregunta por embarazo; a una mujer sí', () => {
+    expect(ids('gripe', 'hombre')).not.toContain('embarazo');
+    expect(ids('gripe', 'mujer')).toContain('embarazo');
+  });
+
+  it('cada síntoma trae sus propias preguntas primero', () => {
+    expect(ids('cabeza', 'hombre').slice(0, 3)).toEqual(['peor', 'neuro', 'cuello']);
+    expect(ids('estomago', 'mujer')).toEqual(expect.arrayContaining(['vomito', 'diarrea', 'derecha']));
+    expect(ids('pecho', 'hombre')).not.toContain('vomito');
+  });
+
+  it('una respuesta "sí" en una pregunta propia del síntoma puede ser emergencia', () => {
+    const pecho = SINTOMAS_CATALOGO.find((s) => s.id === 'pecho')!;
+    const preguntas = preguntasPara('pecho', 'hombre');
+    const respuestas = Object.fromEntries(preguntas.map((p) => [p.id, p.id === 'irradia']));
+    expect(evaluarTriaje(pecho, respuestas, preguntas).nivel).toBe('emergencia');
+  });
+
+  it('el sexo se guarda junto con las respuestas', () => {
+    const preguntas = preguntasPara('gripe', 'mujer');
+    const respuestas = Object.fromEntries(preguntas.map((p) => [p.id, false]));
+    const guardadas = respuestasParaGuardar(respuestas, preguntas, 'mujer');
+    expect(guardadas.Sexo).toBe('Mujer');
+    expect(Object.keys(guardadas)).toHaveLength(preguntas.length + 1);
+  });
+});
+
+describe('fogata de Hestia', () => {
+  it('encendida = bien, media = estable, apagada = grave', () => {
+    expect(fogataDeNivel('casa')).toBe('encendida');
+    expect(fogataDeNivel('medico')).toBe('media');
+    expect(fogataDeNivel('emergencia')).toBe('apagada');
+    expect(fogataDeUrgencia('baja')).toBe('encendida');
+    expect(fogataDeUrgencia('alta')).toBe('apagada');
   });
 });

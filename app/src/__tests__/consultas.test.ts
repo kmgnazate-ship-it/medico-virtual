@@ -1,10 +1,10 @@
 /** Pruebas del módulo de consultas y del GPS con un proveedor FALSO (principios D y L). */
-import { esquemaEdicion } from '@/module/consultas/utilidades/esquemaConsulta';
-import { armarConsulta, enlaceMapa, formatearFecha } from '@/module/consultas/utilidades/consultaUrl';
-import { SINTOMAS_CATALOGO } from '@/module/consultas/sintomasData';
-import { ErrorPeriferico, traducirPermiso } from '@/module/perifericos/permisos';
-import { obtenerPosicionActual, type ProveedorUbicacion } from '@/module/perifericos/ubicacion';
-import { validar } from '@/module/cuentas/esquemas';
+import { esquemaEdicion } from '@/module/consultas/logica/esquemaConsulta';
+import { armarConsulta, enlaceMapa, formatearFecha } from '@/module/consultas/logica/consultaUrl';
+import { SINTOMAS_CATALOGO } from '@/module/consultas/logica/sintomasData';
+import { ErrorPeriferico, traducirPermiso } from '@/module/perifericos/logica/permisos';
+import { obtenerPosicionActual, type ProveedorUbicacion } from '@/module/perifericos/servicios/ubicacion';
+import { validar } from '@/module/cuentas/logica/esquemas';
 
 describe('armarConsulta', () => {
   it('sin filtros no agrega nada', () => expect(armarConsulta()).toBe(''));

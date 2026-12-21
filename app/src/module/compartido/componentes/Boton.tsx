@@ -1,6 +1,6 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
 
-import { Colores, Espacio } from '../tema';
+import { Colores, Espacio, Fuentes } from '@/module/compartido/estilos/tema';
 
 interface Props {
   titulo: string;
@@ -39,7 +39,7 @@ export function Boton({ titulo, alPresionar, variante = 'primario', cargando, de
 const estilos = StyleSheet.create({
   base: {
     minHeight: 50,
-    borderRadius: 12,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: Espacio.cuatro,
@@ -50,6 +50,6 @@ const estilos = StyleSheet.create({
   peligro: { backgroundColor: Colores.peligro },
   presionado: { transform: [{ scale: 0.97 }], opacity: 0.9 },
   inactivo: { opacity: 0.55 },
-  texto: { color: '#FFFFFF', fontSize: 16, fontWeight: 'bold' },
+  texto: { color: '#FFFFFF', fontSize: 15, fontFamily: Fuentes.titulo, letterSpacing: 0.5 },
   textoSecundario: { color: Colores.primario },
 });

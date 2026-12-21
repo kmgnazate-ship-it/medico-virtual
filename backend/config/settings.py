@@ -89,6 +89,7 @@ INSTALLED_APPS = [
     "apps.nucleo",  # Errores compartidos, traducción a HTTP y RLS automático.
     "apps.cuentas",  # Registro, inicio de sesión y renovación de tokens.
     "apps.consultas",  # CRUD de consultas médicas (entidad principal).
+    "apps.articulos",  # Biblioteca de artículos médicos confiables.
 ]
 
 MIDDLEWARE = [
@@ -137,7 +138,9 @@ else:
             URL_BASE_DATOS,
             # Supabase exige conexión cifrada; el Postgres de Docker no.
             ssl_require=leer_booleano("DB_SSL_REQUIRE"),
-            conn_max_age=0,
+            # Reutiliza la conexión unos segundos: evita abrir una conexión nueva con Supabase en
+            # cada petición (era lo que hacía lenta la app). Con el Transaction pooler usar 0.
+            conn_max_age=int(os.getenv("DB_CONN_MAX_AGE", "60")),
             conn_health_checks=True,
         )
     }
