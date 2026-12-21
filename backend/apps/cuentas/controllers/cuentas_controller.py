@@ -4,10 +4,10 @@ from rest_framework import status
 from rest_framework.generics import GenericAPIView
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.throttling import ScopedRateThrottle
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 from apps.cuentas.contenedor import construir_servicio_cuentas
+from apps.cuentas.limites import LimiteLogin, LimiteRegistro
 from apps.cuentas.serializers import LoginSerializer, RegistroSerializer, UsuarioSerializer
 
 
@@ -17,8 +17,7 @@ class ControladorRegistro(GenericAPIView):
     serializer_class = RegistroSerializer
     permission_classes = [AllowAny]
     authentication_classes = []  # Un token vencido no debe impedir registrarse.
-    throttle_classes = [ScopedRateThrottle]
-    throttle_scope = "registro"
+    throttle_classes = [LimiteRegistro]
     fabrica_servicio = staticmethod(construir_servicio_cuentas)
 
     @extend_schema(responses={201: UsuarioSerializer}, tags=["Cuentas"])
@@ -36,8 +35,7 @@ class ControladorLogin(TokenObtainPairView):
     serializer_class = LoginSerializer
     permission_classes = [AllowAny]
     authentication_classes = []
-    throttle_classes = [ScopedRateThrottle]
-    throttle_scope = "login"
+    throttle_classes = [LimiteLogin]
 
 
 @extend_schema(tags=["Cuentas"])
