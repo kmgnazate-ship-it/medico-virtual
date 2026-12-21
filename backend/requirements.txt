@@ -1,0 +1,23 @@
+# Framework web
+Django==6.1.4
+# API REST: serializadores, vistas, permisos, limite de intentos
+djangorestframework==3.18.3
+# Tokens JWT (access corto + refresh)
+djangorestframework-simplejwt==5.5.1
+# Documentacion OpenAPI en /api/docs/
+drf-spectacular==0.30.0
+drf-spectacular-sidecar==2026.10.1
+# CORS para Expo web
+django-cors-headers==4.9.0
+# Lectura del archivo .env (secretos fuera del repositorio)
+python-dotenv==1.2.4
+# Interpreta DATABASE_URL
+dj-database-url==3.1.2
+# Controlador de PostgreSQL
+psycopg[binary]==3.3.9
+# Hash bcrypt para las contrasenas (BCryptSHA256PasswordHasher)
+bcrypt==5.1.0
+# Servidor de produccion (Docker y Render)
+gunicorn==27.0.1
+# Archivos estaticos (Swagger y /admin/) en produccion
+whitenoise==6.12.0
