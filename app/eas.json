@@ -10,7 +10,7 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://CAMBIA-POR-TU-SERVICIO.onrender.com/api",
+        "EXPO_PUBLIC_API_URL": "https://medico-virtual-api.onrender.com/api",
         "EXPO_PUBLIC_INACTIVIDAD_MIN": "5",
         "EXPO_PUBLIC_SEGUNDO_PLANO_SEG": "15"
       }
